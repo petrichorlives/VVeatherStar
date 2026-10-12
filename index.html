@@ -18,14 +18,20 @@
     --bc-header-blue: linear-gradient(180deg, #2b3e75 0%, #1a274e 100%);
     --bc-gold: #fcc010;
     --bc-gold-bright: #ffea00;
+    --bc-gold-grad: linear-gradient(180deg, #fcd338 0%, #e69d00 100%);
+    --bc-red: #e63946;
+    --bc-red-grad: linear-gradient(180deg, #e63946 0%, #9e1b24 100%);
+    --bc-red-edge: #ff8890;
     --bc-text-white: #ffffff;
     --bc-text-yellow: #f1f536;
     --bc-text-dim: #9fb1d1;
     --bc-border-light: #415993;
     --bc-border-dark: #0f172a;
     --bc-radar-green: #37eb34;
+    --bc-scanlines: linear-gradient(rgba(18, 16, 26, 0) 50%, rgba(0, 0, 0, 0.3) 50%),
+                    linear-gradient(90deg, rgba(255,0,0,0.02), rgba(0,255,0,0.01), rgba(0,0,255,0.02));
     --font-main: 'Archivo Narrow', 'Helvetica Neue', Arial, sans-serif;
-    --font-mono: 'Share Tech Mono', monospace;
+    --font-mono: 'Share Tech Mono', 'Courier New', monospace;
   }
 
   * {
@@ -70,27 +76,79 @@
   .crt-overlay {
     position: absolute;
     top: 0; left: 0; width: 100%; height: 100%;
-    background: linear-gradient(rgba(18, 16, 26, 0) 50%, rgba(0, 0, 0, 0.3) 50%),
-                linear-gradient(90deg, rgba(255,0,0,0.02), rgba(0,255,0,0.01), rgba(0,0,255,0.02));
+    background: var(--bc-scanlines);
     background-size: 100% 4px, 6px 100%;
     z-index: 10;
     pointer-events: none;
     opacity: 0.8;
   }
 
-  /* Retro Interstitial "We'll Be Right Back" Start Screen */
+  /* ===== Station Mark: one lockup used everywhere ===== */
+  .brand-lockup {
+    display: inline-flex;
+    align-items: stretch;
+    transform: skewX(-10deg);
+    border: 1px solid var(--bc-red-edge);
+    box-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+    font-family: var(--font-main);
+    font-weight: 700;
+    font-style: italic;
+    line-height: 1;
+    font-size: 0.95rem;
+  }
+
+  .brand-svr {
+    background: var(--bc-red-grad);
+    color: #fff;
+    padding: 0.12em 0.4em;
+    letter-spacing: 0.04em;
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.35);
+  }
+
+  .brand-num {
+    background: var(--bc-gold-grad);
+    color: #0a0d1a;
+    padding: 0.12em 0.36em;
+    border-left: 1px solid #ffe885;
+  }
+
+  .brand-lockup.lg {
+    font-size: 4.2rem;
+    border-width: 2px;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.75), 0 0 22px rgba(230, 57, 70, 0.25);
+  }
+
+  .brand-lockup.lg .brand-num {
+    border-left-width: 2px;
+  }
+
+  /* ===== Intro / Standby Screen ===== */
   .intro-screen {
     position: absolute;
     top: 0; left: 0; width: 100%; height: 100%;
-    background: linear-gradient(135deg, #0d081e 0%, #24133b 50%, #0a0514 100%);
+    background:
+      radial-gradient(ellipse at 50% 42%, rgba(65, 89, 147, 0.35) 0%, rgba(65, 89, 147, 0) 60%),
+      var(--bc-bg-inner);
     z-index: 200;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    padding: 20px;
+    padding: 20px 20px 52px;
     transition: opacity 0.8s ease, visibility 0.8s ease;
     overflow: hidden;
+  }
+
+  /* Same scanlines as the live telecast so the hand-off feels continuous */
+  .intro-screen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--bc-scanlines);
+    background-size: 100% 4px, 6px 100%;
+    opacity: 0.8;
+    pointer-events: none;
+    z-index: 20;
   }
 
   .intro-screen.hidden {
@@ -99,28 +157,31 @@
     pointer-events: none;
   }
 
-  /* Angled / Swooped Background Frame (Inspired by Vintage Weather Channel Renders) */
+  /* Left angled panel in the header blue, edged in gold */
   .swoop-bg-frame {
     position: absolute;
     top: 0;
-    left: -10%;
-    width: 60%;
+    left: -12%;
+    width: 52%;
     height: 100%;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(120, 140, 200, 0.15) 100%);
-    clip-path: polygon(0 0, 100% 0, 65% 100%, 0% 100%);
-    border-right: 3px solid rgba(255, 255, 255, 0.25);
+    background: linear-gradient(160deg, rgba(43, 62, 117, 0.55) 0%, rgba(26, 39, 78, 0.25) 100%);
+    clip-path: polygon(0 0, 100% 0, 70% 100%, 0% 100%);
+    border-right: 3px solid rgba(252, 192, 16, 0.35);
     pointer-events: none;
   }
 
+  /* Paired red + gold slash, echoing the two halves of the station mark */
   .swoop-bg-accent {
     position: absolute;
-    bottom: -15%;
-    right: -10%;
-    width: 70%;
-    height: 80%;
-    background: linear-gradient(45deg, rgba(252, 192, 16, 0.08) 0%, rgba(230, 50, 80, 0.12) 100%);
-    clip-path: polygon(35% 0, 100% 0, 100% 100%, 0 100%);
-    border-left: 2px solid rgba(252, 192, 16, 0.3);
+    top: 0;
+    right: 9%;
+    width: 46px;
+    height: 100%;
+    background: linear-gradient(90deg,
+      rgba(230, 57, 70, 0.55) 0%, rgba(230, 57, 70, 0.55) 52%,
+      transparent 52%, transparent 62%,
+      rgba(252, 192, 16, 0.5) 62%, rgba(252, 192, 16, 0.5) 100%);
+    transform: skewX(-18deg);
     pointer-events: none;
   }
 
@@ -130,67 +191,93 @@
     flex-direction: column;
     align-items: center;
     z-index: 5;
-    margin-bottom: 24px;
+    margin-bottom: 20px;
   }
 
-  /* Chrome 3D Metallic Channel 7 Logo (Static) */
-  .intro-channel-num {
-    font-size: 5.5rem;
-    font-weight: 900;
-    font-style: italic;
-    line-height: 0.85;
-    background: linear-gradient(180deg, #ffffff 0%, #e0edff 30%, #5b82c2 65%, #182848 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0px 6px 12px rgba(0, 0, 0, 0.9));
-    letter-spacing: -2px;
-    display: inline-block;
-    position: relative;
-  }
-
-  .intro-standby-tag {
-    font-size: 1.05rem;
+  .intro-wordmark {
+    margin-top: 16px;
+    font-size: 1.9rem;
     font-weight: 700;
-    color: var(--bc-gold-bright);
     letter-spacing: 3px;
-    text-transform: uppercase;
+    color: #ffffff;
     text-shadow: 2px 2px 4px #000;
-    margin-top: 10px;
-    background: rgba(12, 18, 36, 0.7);
-    padding: 3px 14px;
-    border: 1px solid rgba(252, 192, 16, 0.4);
-    border-radius: 2px;
+    line-height: 1;
   }
 
-  .intro-subtext {
-    font-size: 0.9rem;
-    color: #c0d1ec;
-    letter-spacing: 1.8px;
-    margin-top: 8px;
-    font-weight: 600;
+  .intro-subbar {
+    margin-top: 6px;
+    width: 100%;
+    min-width: 280px;
+    background: linear-gradient(90deg, #1d2c54 0%, #2f437c 50%, #1d2c54 100%);
+    color: var(--bc-gold);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    padding: 3px 14px;
+    border-top: 1px solid #4a63a3;
+    border-bottom: 1px solid #0f172a;
     text-shadow: 1px 1px 2px #000;
   }
 
   .start-telecast-btn {
     z-index: 5;
-    background: linear-gradient(180deg, #fcd338 0%, #e69d00 100%);
+    background: var(--bc-gold-grad);
     color: #090e1a;
     font-family: var(--font-main);
     font-size: 1.15rem;
     font-weight: 700;
-    padding: 8px 28px;
-    border: 2px solid #ffffff;
-    border-radius: 4px;
+    padding: 7px 26px;
+    border: 1px solid #ffe885;
+    border-radius: 0;
     cursor: pointer;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.6), 0 0 12px rgba(252, 192, 16, 0.4);
+    box-shadow: 1px 2px 6px rgba(0,0,0,0.7), 0 0 14px rgba(252, 192, 16, 0.3);
     letter-spacing: 2px;
     text-transform: uppercase;
+    transform: skewX(-8deg);
     transition: transform 0.15s ease, filter 0.15s ease;
   }
 
   .start-telecast-btn:hover {
-    transform: scale(1.05);
+    transform: skewX(-8deg) scale(1.05);
     filter: brightness(1.1);
+  }
+
+  .start-telecast-btn:active {
+    transform: skewX(-8deg) scale(0.96);
+  }
+
+  .start-telecast-btn:focus-visible,
+  .recap-btn:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+  }
+
+  /* Static strip that mirrors the live ticker */
+  .intro-strip {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    background: linear-gradient(180deg, #111a33 0%, #090e1f 100%);
+    border: 2px solid var(--bc-border-light);
+    box-shadow: inset 0 0 5px rgba(0,0,0,0.8);
+    overflow: hidden;
+    z-index: 5;
+  }
+
+  .intro-strip-text {
+    padding-left: 12px;
+    font-family: var(--font-mono);
+    color: var(--bc-text-yellow);
+    font-size: 1.05rem;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: 1px 1px 2px #000;
   }
 
   /* Telecast Header Bar */
@@ -206,16 +293,11 @@
     box-shadow: 0 3px 6px rgba(0,0,0,0.4);
   }
 
-  .tele-logo-badge {
-    background: linear-gradient(180deg, #e63946 0%, #9e1b24 100%);
-    color: #fff;
-    font-weight: 700;
-    font-style: italic;
-    padding: 1px 8px;
-    font-size: 0.95rem;
-    border: 1px solid #ff8890;
-    transform: skewX(-10deg);
-    box-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+  .tele-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
   }
 
   .tele-title {
@@ -224,6 +306,9 @@
     font-weight: 700;
     letter-spacing: 1.5px;
     text-shadow: 1px 1px 3px #000;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .header-actions {
@@ -233,7 +318,7 @@
   }
 
   .recap-btn {
-    background: linear-gradient(180deg, var(--bc-gold) 0%, #c98800 100%);
+    background: var(--bc-gold-grad);
     color: #050810;
     border: 1px solid #ffe885;
     font-family: var(--font-main);
@@ -407,18 +492,37 @@
     box-shadow: inset 0 0 5px rgba(0,0,0,0.8);
   }
 
+  /* Ticker chip shares the station mark's red/gold split and slant */
   .ticker-header-chip {
-    background: var(--bc-gold);
-    color: #000;
-    font-weight: 800;
-    font-size: 0.95rem;
-    padding: 0 10px;
     height: 100%;
     display: flex;
-    align-items: center;
+    align-items: stretch;
     z-index: 5;
-    box-shadow: 2px 0 6px rgba(0,0,0,0.6);
+    filter: drop-shadow(2px 0 4px rgba(0,0,0,0.7));
+    font-weight: 700;
+    font-size: 0.95rem;
     letter-spacing: 1px;
+    flex-shrink: 0;
+  }
+
+  .ticker-header-chip .chip-svr,
+  .ticker-header-chip .chip-label {
+    display: flex;
+    align-items: center;
+  }
+
+  .ticker-header-chip .chip-svr {
+    background: var(--bc-red-grad);
+    color: #fff;
+    font-style: italic;
+    padding: 0 8px 0 10px;
+  }
+
+  .ticker-header-chip .chip-label {
+    background: var(--bc-gold-grad);
+    color: #000;
+    padding: 0 18px 0 8px;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
   }
 
   .tele-ticker-text {
@@ -438,7 +542,8 @@
     position: absolute;
     top: 0; left: 0; width: 100%; height: 100%;
     background: linear-gradient(135deg, rgba(14, 20, 38, 0.98) 0%, rgba(22, 33, 62, 0.98) 100%);
-    border: 3px solid var(--bc-gold);
+    border: 2px solid var(--bc-border-light);
+    box-shadow: inset 0 0 0 1px rgba(252, 192, 16, 0.35);
     padding: 20px;
     z-index: 150;
     flex-direction: column;
@@ -448,6 +553,13 @@
   }
 
   .recap-overlay.active { display: flex; }
+
+  .recap-overlay .brand-lockup {
+    position: absolute;
+    top: 10px;
+    left: 14px;
+    font-size: 1.05rem;
+  }
 
   .recap-slide-title {
     color: var(--bc-gold);
@@ -468,6 +580,11 @@
     max-width: 90%;
     text-shadow: 1px 1px 3px #000;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .intro-screen,
+    .start-telecast-btn { transition: none; }
+  }
 </style>
 </head>
 <body>
@@ -475,24 +592,33 @@
 <div class="telecast-frame">
   <div class="crt-overlay"></div>
 
-  <!-- Broadcast Interstitial "Forecast Coming Soon" Startup Screen -->
+  <!-- Standby Screen -->
   <div class="intro-screen" id="intro-modal">
     <div class="swoop-bg-frame"></div>
     <div class="swoop-bg-accent"></div>
 
     <div class="intro-title-box">
-      <div class="intro-channel-num">CHANNEL 7</div>
-      <div class="intro-standby-tag">WE'LL BE RIGHT BACK</div>
-      <div class="intro-subtext">SANGAMON VALLEY REGIONAL TELECAST COMING UP NEXT</div>
+      <div class="brand-lockup lg" aria-label="SVR Channel 7">
+        <span class="brand-svr">SVR</span><span class="brand-num">7</span>
+      </div>
+      <div class="intro-wordmark">SANGAMON VALLEY</div>
+      <div class="intro-subbar">REGIONAL WEATHER TELECAST</div>
     </div>
 
-    <button class="start-telecast-btn" onclick="dismissIntro()">BEGIN TELECAST</button>
+    <button class="start-telecast-btn" onclick="dismissIntro()">▶ BEGIN TELECAST</button>
+
+    <div class="intro-strip">
+      <div class="ticker-header-chip">
+        <span class="chip-svr">7</span><span class="chip-label">STAND BY</span>
+      </div>
+      <div class="intro-strip-text">WE'LL BE RIGHT BACK... YOUR CHANNEL 7 FORECAST IS COMING UP NEXT...</div>
+    </div>
   </div>
 
   <!-- Header Bar -->
   <div class="tele-header">
-    <div style="display: flex; align-items: center; gap: 8px;">
-      <div class="tele-logo-badge">SVR 7</div>
+    <div class="tele-brand">
+      <div class="brand-lockup"><span class="brand-svr">SVR</span><span class="brand-num">7</span></div>
       <span class="tele-title" id="tele-location-banner">SANGAMON VALLEY TELECAST</span>
     </div>
     <div class="header-actions">
@@ -505,6 +631,7 @@
   <div class="tele-grid">
     <!-- Fullscreen Detailed Recap Modal -->
     <div class="recap-overlay" id="recap-modal">
+      <div class="brand-lockup"><span class="brand-svr">SVR</span><span class="brand-num">7</span></div>
       <div class="recap-slide-title" id="recap-title">WEATHER RECAP</div>
       <div class="recap-slide-body" id="recap-body">INITIALIZING TELEMETRY...</div>
     </div>
@@ -546,7 +673,9 @@
 
   <!-- Bottom Ticker -->
   <div class="tele-ticker-wrap">
-    <div class="ticker-header-chip">SVR BULLETIN</div>
+    <div class="ticker-header-chip">
+      <span class="chip-svr">SVR</span><span class="chip-label">BULLETIN</span>
+    </div>
     <div class="tele-ticker-text" id="ticker-text">LOADING LOCAL SANGAMON VALLEY TELEMETRY...</div>
   </div>
 </div>
