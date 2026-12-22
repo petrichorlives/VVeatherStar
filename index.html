@@ -4,1188 +4,351 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Sangamon Valley Weather Telecast</title>
-<link rel="apple-touch-icon" href="IMG_3893.jpeg">
-<link rel="icon" type="image/png" href="IMG_3893.jpeg">
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Archivo+Narrow:ital,wght@0,600;0,700;1,700&display=swap');
-
-  :root {
-    --bc-bg-outer: #090c14;
-    --bc-bg-inner: linear-gradient(135deg, #1b264f 0%, #11172f 50%, #0a0d1a 100%);
-    --bc-panel-bg: rgba(22, 33, 62, 0.94);
-    --bc-header-blue: linear-gradient(180deg, #2b3e75 0%, #1a274e 100%);
-    --bc-gold: #fcc010;
-    --bc-gold-bright: #ffea00;
-    --bc-gold-grad: linear-gradient(180deg, #fcd338 0%, #e69d00 100%);
-    --bc-red: #e63946;
-    --bc-red-grad: linear-gradient(180deg, #e63946 0%, #9e1b24 100%);
-    --bc-red-edge: #ff8890;
-    --bc-text-white: #ffffff;
-    --bc-text-yellow: #f1f536;
-    --bc-text-dim: #9fb1d1;
-    --bc-border-light: #415993;
-    --bc-border-dark: #0f172a;
-    --bc-radar-green: #37eb34;
-    --bc-scanlines: linear-gradient(rgba(18, 16, 26, 0) 50%, rgba(0, 0, 0, 0.3) 50%),
-                    linear-gradient(90deg, rgba(255,0,0,0.02), rgba(0,255,0,0.01), rgba(0,0,255,0.02));
-    --font-main: 'Archivo Narrow', 'Helvetica Neue', Arial, sans-serif;
-    --font-mono: 'Share Tech Mono', 'Courier New', monospace;
-  }
-
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
-
-  html, body {
-    width: 100vw;
-    height: 100vh;
-    overflow: hidden;
-    background-color: var(--bc-bg-outer);
-    font-family: var(--font-main);
-    color: var(--bc-text-white);
-    touch-action: none;
-    user-select: none;
-    -webkit-user-select: none;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-
-  /* Main Container Frame */
-  .telecast-frame {
-    width: 100vw;
-    height: 100vh;
-    max-width: 720px;
-    max-height: 405px;
-    background: var(--bc-bg-inner);
-    border: 3px solid #2d3b66;
-    border-radius: 4px;
-    display: flex;
-    flex-direction: column;
-    padding: 8px;
-    position: relative;
-    box-shadow: 0 0 35px rgba(0, 0, 0, 0.95), inset 0 0 15px rgba(0,0,0,0.6);
-    overflow: hidden;
-  }
-
-  /* CRT Broadcast Overlay */
-  .crt-overlay {
-    position: absolute;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background: var(--bc-scanlines);
-    background-size: 100% 4px, 6px 100%;
-    z-index: 10;
-    pointer-events: none;
-    opacity: 0.8;
-  }
-
-  /* ===== Station Mark: one lockup used everywhere ===== */
-  .brand-lockup {
-    display: inline-flex;
-    align-items: stretch;
-    transform: skewX(-10deg);
-    border: 1px solid var(--bc-red-edge);
-    box-shadow: 1px 1px 3px rgba(0,0,0,0.5);
-    font-family: var(--font-main);
-    font-weight: 700;
-    font-style: italic;
-    line-height: 1;
-    font-size: 0.95rem;
-  }
-
-  .brand-svr {
-    background: var(--bc-red-grad);
-    color: #fff;
-    padding: 0.12em 0.4em;
-    letter-spacing: 0.04em;
-    text-shadow: 1px 1px 0 rgba(0,0,0,0.35);
-  }
-
-  .brand-num {
-    background: var(--bc-gold-grad);
-    color: #0a0d1a;
-    padding: 0.12em 0.36em;
-    border-left: 1px solid #ffe885;
-  }
-
-  .brand-lockup.lg {
-    font-size: 4.2rem;
-    border-width: 2px;
-    box-shadow: 0 8px 18px rgba(0,0,0,0.75), 0 0 22px rgba(230, 57, 70, 0.25);
-  }
-
-  .brand-lockup.lg .brand-num {
-    border-left-width: 2px;
-  }
-
-  /* ===== Intro / Standby Screen ===== */
-  .intro-screen {
-    position: absolute;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background:
-      radial-gradient(ellipse at 50% 42%, rgba(65, 89, 147, 0.35) 0%, rgba(65, 89, 147, 0) 60%),
-      var(--bc-bg-inner);
-    z-index: 200;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding: 20px 20px 52px;
-    transition: opacity 0.8s ease, visibility 0.8s ease;
-    overflow: hidden;
-  }
-
-  /* Same scanlines as the live telecast so the hand-off feels continuous */
-  .intro-screen::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: var(--bc-scanlines);
-    background-size: 100% 4px, 6px 100%;
-    opacity: 0.8;
-    pointer-events: none;
-    z-index: 20;
-  }
-
-  .intro-screen.hidden {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-
-  /* Left angled panel in the header blue, edged in gold */
-  .swoop-bg-frame {
-    position: absolute;
-    top: 0;
-    left: -12%;
-    width: 52%;
-    height: 100%;
-    background: linear-gradient(160deg, rgba(43, 62, 117, 0.55) 0%, rgba(26, 39, 78, 0.25) 100%);
-    clip-path: polygon(0 0, 100% 0, 70% 100%, 0% 100%);
-    border-right: 3px solid rgba(252, 192, 16, 0.35);
-    pointer-events: none;
-  }
-
-  /* Paired red + gold slash, echoing the two halves of the station mark */
-  .swoop-bg-accent {
-    position: absolute;
-    top: 0;
-    right: 9%;
-    width: 46px;
-    height: 100%;
-    background: linear-gradient(90deg,
-      rgba(230, 57, 70, 0.55) 0%, rgba(230, 57, 70, 0.55) 52%,
-      transparent 52%, transparent 62%,
-      rgba(252, 192, 16, 0.5) 62%, rgba(252, 192, 16, 0.5) 100%);
-    transform: skewX(-18deg);
-    pointer-events: none;
-  }
-
-  .intro-title-box {
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    z-index: 5;
-    margin-bottom: 20px;
-  }
-
-  .intro-wordmark {
-    margin-top: 16px;
-    font-size: 1.9rem;
-    font-weight: 700;
-    letter-spacing: 3px;
-    color: #ffffff;
-    text-shadow: 2px 2px 4px #000;
-    line-height: 1;
-  }
-
-  .intro-subbar {
-    margin-top: 6px;
-    width: 100%;
-    min-width: 280px;
-    background: linear-gradient(90deg, #1d2c54 0%, #2f437c 50%, #1d2c54 100%);
-    color: var(--bc-gold);
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: 2.5px;
-    padding: 3px 14px;
-    border-top: 1px solid #4a63a3;
-    border-bottom: 1px solid #0f172a;
-    text-shadow: 1px 1px 2px #000;
-  }
-
-  .start-telecast-btn {
-    z-index: 5;
-    background: var(--bc-gold-grad);
-    color: #090e1a;
-    font-family: var(--font-main);
-    font-size: 1.15rem;
-    font-weight: 700;
-    padding: 7px 26px;
-    border: 1px solid #ffe885;
-    border-radius: 0;
-    cursor: pointer;
-    box-shadow: 1px 2px 6px rgba(0,0,0,0.7), 0 0 14px rgba(252, 192, 16, 0.3);
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    transform: skewX(-8deg);
-    transition: transform 0.15s ease, filter 0.15s ease;
-  }
-
-  .start-telecast-btn:hover {
-    transform: skewX(-8deg) scale(1.05);
-    filter: brightness(1.1);
-  }
-
-  .start-telecast-btn:active {
-    transform: skewX(-8deg) scale(0.96);
-  }
-
-  .start-telecast-btn:focus-visible,
-  .recap-btn:focus-visible {
-    outline: 2px solid #ffffff;
-    outline-offset: 3px;
-  }
-
-  /* Static strip that mirrors the live ticker */
-  .intro-strip {
-    position: absolute;
-    left: 8px;
-    right: 8px;
-    bottom: 8px;
-    height: 32px;
-    display: flex;
-    align-items: center;
-    background: linear-gradient(180deg, #111a33 0%, #090e1f 100%);
-    border: 2px solid var(--bc-border-light);
-    box-shadow: inset 0 0 5px rgba(0,0,0,0.8);
-    overflow: hidden;
-    z-index: 5;
-  }
-
-  .intro-strip-text {
-    padding-left: 12px;
-    font-family: var(--font-mono);
-    color: var(--bc-text-yellow);
-    font-size: 1.05rem;
-    letter-spacing: 1px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    text-shadow: 1px 1px 2px #000;
-  }
-
-  /* Telecast Header Bar */
-  .tele-header {
-    background: var(--bc-header-blue);
-    border: 2px solid var(--bc-border-light);
-    border-bottom: 2px solid #000;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 2px 10px;
-    height: 36px;
-    box-shadow: 0 3px 6px rgba(0,0,0,0.4);
-  }
-
-  .tele-brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-  }
-
-  .tele-title {
-    color: #ffffff;
-    font-size: 1.25rem;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    text-shadow: 1px 1px 3px #000;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .header-actions {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .recap-btn {
-    background: var(--bc-gold-grad);
-    color: #050810;
-    border: 1px solid #ffe885;
-    font-family: var(--font-main);
-    font-weight: 700;
-    font-size: 0.9rem;
-    padding: 2px 10px;
-    cursor: pointer;
-    letter-spacing: 1px;
-    transform: skewX(-8deg);
-    box-shadow: 1px 1px 4px rgba(0,0,0,0.6);
-  }
-
-  .recap-btn:active {
-    transform: skewX(-8deg) scale(0.96);
-  }
-
-  .tele-clock {
-    font-family: var(--font-mono);
-    color: var(--bc-gold-bright);
-    font-size: 1.1rem;
-    text-shadow: 0 0 4px rgba(255, 234, 0, 0.4);
-  }
-
-  /* Primary Grid Layout */
-  .tele-grid {
-    display: grid;
-    grid-template-columns: 195px 1fr 180px;
-    gap: 8px;
-    margin-top: 6px;
-    flex: 1;
-    min-height: 0;
-    position: relative;
-  }
-
-  .tele-panel {
-    background: var(--bc-panel-bg);
-    border: 2px solid var(--bc-border-light);
-    box-shadow: inset 0 0 10px rgba(0,0,0,0.5), 2px 2px 5px rgba(0,0,0,0.4);
-    padding: 6px 8px;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-
-  .panel-header-banner {
-    background: linear-gradient(90deg, #1d2c54 0%, #2f437c 50%, #1d2c54 100%);
-    color: var(--bc-gold);
-    font-size: 1.05rem;
-    font-weight: 700;
-    text-align: center;
-    padding: 2px 0;
-    margin-bottom: 6px;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    border-top: 1px solid #4a63a3;
-    border-bottom: 1px solid #0f172a;
-    text-shadow: 1px 1px 2px #000;
-  }
-
-  /* Current Weather Display */
-  .temp-container {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    margin: 2px 0;
-  }
-
-  .temp-val {
-    font-size: 3.2rem;
-    font-weight: 700;
-    color: #ffffff;
-    line-height: 0.9;
-    text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
-  }
-
-  .cond-val {
-    color: var(--bc-text-yellow);
-    font-size: 1.15rem;
-    font-weight: 700;
-    margin-bottom: 8px;
-    text-transform: uppercase;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    text-shadow: 1px 1px 2px #000;
-  }
-
-  .metric-row {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.92rem;
-    margin-bottom: 4px;
-    color: var(--bc-text-dim);
-    border-bottom: 1px solid rgba(255,255,255,0.06);
-    padding-bottom: 1px;
-  }
-
-  .metric-label { font-weight: 600; }
-  .metric-val { color: #ffffff; font-weight: 700; }
-
-  /* Center Stage Window */
-  .center-stage {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    background: #080c17;
-    border: 1px solid #2d3e6b;
-    overflow: hidden;
-  }
-
-  canvas#tele-center-canvas {
-    width: 100%;
-    height: 100%;
-    display: block;
-  }
-
-  .stage-banner {
-    position: absolute;
-    top: 4px;
-    left: 4px;
-    color: #ffffff;
-    font-size: 0.8rem;
-    font-weight: 700;
-    background: rgba(15, 23, 42, 0.9);
-    border: 1px solid var(--bc-border-light);
-    padding: 2px 8px;
-    letter-spacing: 1px;
-    box-shadow: 1px 1px 3px rgba(0,0,0,0.6);
-  }
-
-  /* Forecast Panel Styling */
-  .forecast-card {
-    background: rgba(15, 22, 41, 0.6);
-    border: 1px solid #2d3b66;
-    padding: 4px 6px;
-    margin-bottom: 6px;
-  }
-
-  .forecast-day-head {
-    display: flex;
-    justify-content: space-between;
-    color: var(--bc-gold);
-    font-weight: 700;
-    font-size: 0.95rem;
-    border-bottom: 1px dashed rgba(255,255,255,0.15);
-    padding-bottom: 2px;
-    margin-bottom: 2px;
-  }
-
-  .forecast-temp-range {
-    font-size: 0.9rem;
-    color: #ffffff;
-    font-weight: 700;
-  }
-
-  .forecast-cond-text {
-    font-size: 0.85rem;
-    color: var(--bc-text-dim);
-  }
-
-  /* Bottom Scrolling Ticker Marquee */
-  .tele-ticker-wrap {
-    margin-top: 6px;
-    background: linear-gradient(180deg, #111a33 0%, #090e1f 100%);
-    border: 2px solid var(--bc-border-light);
-    height: 32px;
-    display: flex;
-    align-items: center;
-    overflow: hidden;
-    position: relative;
-    box-shadow: inset 0 0 5px rgba(0,0,0,0.8);
-  }
-
-  /* Ticker chip shares the station mark's red/gold split and slant */
-  .ticker-header-chip {
-    height: 100%;
-    display: flex;
-    align-items: stretch;
-    z-index: 5;
-    filter: drop-shadow(2px 0 4px rgba(0,0,0,0.7));
-    font-weight: 700;
-    font-size: 0.95rem;
-    letter-spacing: 1px;
-    flex-shrink: 0;
-  }
-
-  .ticker-header-chip .chip-svr,
-  .ticker-header-chip .chip-label {
-    display: flex;
-    align-items: center;
-  }
-
-  .ticker-header-chip .chip-svr {
-    background: var(--bc-red-grad);
-    color: #fff;
-    font-style: italic;
-    padding: 0 8px 0 10px;
-  }
-
-  .ticker-header-chip .chip-label {
-    background: var(--bc-gold-grad);
-    color: #000;
-    padding: 0 18px 0 8px;
-    clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
-  }
-
-  .tele-ticker-text {
-    white-space: nowrap;
-    position: absolute;
-    will-change: transform;
-    font-family: var(--font-mono);
-    color: var(--bc-text-yellow);
-    font-size: 1.1rem;
-    letter-spacing: 1px;
-    text-shadow: 1px 1px 2px #000;
-  }
-
-  /* Fullscreen Recap Overlay */
-  .recap-overlay {
-    display: none;
-    position: absolute;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background: linear-gradient(135deg, rgba(14, 20, 38, 0.98) 0%, rgba(22, 33, 62, 0.98) 100%);
-    border: 2px solid var(--bc-border-light);
-    box-shadow: inset 0 0 0 1px rgba(252, 192, 16, 0.35);
-    padding: 20px;
-    z-index: 150;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-  }
-
-  .recap-overlay.active { display: flex; }
-
-  .recap-overlay .brand-lockup {
-    position: absolute;
-    top: 10px;
-    left: 14px;
-    font-size: 1.05rem;
-  }
-
-  .recap-slide-title {
-    color: var(--bc-gold);
-    font-size: 1.8rem;
-    font-weight: 700;
-    margin-bottom: 12px;
-    border-bottom: 2px solid var(--bc-gold);
-    padding-bottom: 4px;
-    width: 85%;
-    letter-spacing: 2px;
-    text-shadow: 2px 2px 4px #000;
-  }
-
-  .recap-slide-body {
-    font-size: 1.35rem;
-    color: var(--bc-text-white);
-    line-height: 1.4;
-    max-width: 90%;
-    text-shadow: 1px 1px 3px #000;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .intro-screen,
-    .start-telecast-btn { transition: none; }
-  }
-</style>
+<meta name="theme-color" content="#070c18">
+<title>Sangamon Valley Weather Telecast | SVR 7</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:ital,wght@0,500;0,600;0,700;1,600;1,700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<div class="studio-glow" aria-hidden="true"></div>
 
-<div class="telecast-frame">
-  <div class="crt-overlay"></div>
+<div class="tv-wrap" id="tv-wrap">
+  <div class="rotate-hint">↻ ROTATE YOUR PHONE FOR THE FULL TELECAST</div>
+  <div class="telecast-frame" id="telecast-frame">
 
-  <!-- Standby Screen -->
-  <div class="intro-screen" id="intro-modal">
-    <div class="swoop-bg-frame"></div>
-    <div class="swoop-bg-accent"></div>
+    <div class="crt-overlay" aria-hidden="true"></div>
+    <div class="crt-vignette" aria-hidden="true"></div>
 
-    <div class="intro-title-box">
-      <div class="brand-lockup lg" aria-label="SVR Channel 7">
-        <span class="brand-svr">SVR</span><span class="brand-num">7</span>
+    <!-- ============================== STANDBY / INTRO ============================== -->
+    <section class="intro-screen" id="intro-modal" aria-label="Standby screen">
+      <div class="intro-grid" aria-hidden="true"></div>
+      <div class="intro-glow-red" aria-hidden="true"></div>
+      <div class="intro-glow-gold" aria-hidden="true"></div>
+
+      <div class="intro-topline">
+        <span class="topline-brand">SVR 7</span>
+        <span>SANGAMON VALLEY BROADCAST NETWORK</span>
+        <span>CH. 7 &nbsp;•&nbsp; LOCAL</span>
       </div>
-      <div class="intro-wordmark">SANGAMON VALLEY</div>
-      <div class="intro-subbar">REGIONAL WEATHER TELECAST</div>
-    </div>
 
-    <button class="start-telecast-btn" onclick="dismissIntro()">▶ BEGIN TELECAST</button>
+      <div class="intro-main">
+        <div class="intro-copy">
+          <div class="intro-eyebrow"><i></i> THE LOCAL FORECAST, REBUILT</div>
 
-    <div class="intro-strip">
-      <div class="ticker-header-chip">
-        <span class="chip-svr">7</span><span class="chip-label">STAND BY</span>
-      </div>
-      <div class="intro-strip-text">WE'LL BE RIGHT BACK... YOUR CHANNEL 7 FORECAST IS COMING UP NEXT...</div>
-    </div>
-  </div>
+          <div class="brand-lockup lg" aria-label="SVR Channel 7">
+            <span class="brand-svr">SVR</span><span class="brand-num">7</span>
+          </div>
 
-  <!-- Header Bar -->
-  <div class="tele-header">
-    <div class="tele-brand">
-      <div class="brand-lockup"><span class="brand-svr">SVR</span><span class="brand-num">7</span></div>
-      <span class="tele-title" id="tele-location-banner">SANGAMON VALLEY TELECAST</span>
-    </div>
-    <div class="header-actions">
-      <button class="recap-btn" onclick="triggerRecap()">▶ RECAP</button>
-      <span class="tele-clock" id="tele-clock">12:00:00 PM</span>
-    </div>
-  </div>
+          <h1 class="intro-wordmark">SANGAMON VALLEY</h1>
 
-  <!-- Main Grid -->
-  <div class="tele-grid">
-    <!-- Fullscreen Detailed Recap Modal -->
-    <div class="recap-overlay" id="recap-modal">
-      <div class="brand-lockup"><span class="brand-svr">SVR</span><span class="brand-num">7</span></div>
-      <div class="recap-slide-title" id="recap-title">WEATHER RECAP</div>
-      <div class="recap-slide-body" id="recap-body">INITIALIZING TELEMETRY...</div>
-    </div>
+          <div class="intro-subbar">
+            <span class="subbar-main">LOCAL FORECAST</span>
+            <span class="on8">ON THE 8s</span>
+          </div>
 
-    <!-- Left Panel: Conditions -->
-    <div class="tele-panel">
-      <div class="panel-header-banner">CONDITIONS</div>
-      <div class="temp-container">
-        <div class="temp-val" id="val-temp">--°</div>
-      </div>
-      <div class="cond-val" id="val-cond">FETCHING...</div>
-      
-      <div class="metric-row"><span class="metric-label">FEELS LIKE</span><span class="metric-val" id="val-feels">--°</span></div>
-      <div class="metric-row"><span class="metric-label">HUMIDITY</span><span class="metric-val" id="val-hum">--%</span></div>
-      <div class="metric-row"><span class="metric-label">DEWPOINT</span><span class="metric-val" id="val-dew">--°</span></div>
-      <div class="metric-row"><span class="metric-label">BAROMETER</span><span class="metric-val" id="val-baro">--.--</span></div>
-      <div class="metric-row"><span class="metric-label">WINDS</span><span class="metric-val" id="val-wind">-- --MPH</span></div>
-    </div>
+          <button class="start-telecast-btn" id="start-btn" type="button">
+            <span class="btn-play">▶</span> BEGIN TELECAST
+          </button>
 
-    <!-- Center Stage Panel -->
-    <div class="tele-panel" style="padding: 3px;">
-      <div class="center-stage">
-        <div class="stage-banner" id="stage-label">ILLINOIS REGIONAL RADAR</div>
-        <canvas id="tele-center-canvas"></canvas>
-      </div>
-    </div>
+          <div class="intro-live" id="intro-live">
+            <span class="pip"></span>
+            <span id="intro-live-text">ACQUIRING REGIONAL TELEMETRY…</span>
+          </div>
+        </div>
 
-    <!-- Right Panel: Outlook -->
-    <div class="tele-panel">
-      <div class="panel-header-banner">3-DAY OUTLOOK</div>
-      <div id="forecast-container">
-        <div class="forecast-card">
-          <div class="forecast-day-head"><span>LOADING...</span><span class="forecast-temp-range">--° / --°</span></div>
-          <div class="forecast-cond-text">PLEASE WAIT</div>
+        <div class="intro-scope" aria-hidden="true">
+          <div class="scope-frame">
+            <svg viewBox="0 0 320 320" role="presentation">
+              <defs>
+                <radialGradient id="scopeGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#1d4d9a" stop-opacity="0.55"/>
+                  <stop offset="65%" stop-color="#0d2655" stop-opacity="0.35"/>
+                  <stop offset="100%" stop-color="#071328" stop-opacity="0.9"/>
+                </radialGradient>
+                <linearGradient id="scopeSweep" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#6fe7ff" stop-opacity="0.55"/>
+                  <stop offset="100%" stop-color="#6fe7ff" stop-opacity="0"/>
+                </linearGradient>
+                <clipPath id="scopeClip"><circle cx="160" cy="160" r="146"/></clipPath>
+              </defs>
+
+              <circle cx="160" cy="160" r="146" fill="url(#scopeGlow)" stroke="#73a8ff" stroke-opacity="0.55" stroke-width="1.5"/>
+              <circle cx="160" cy="160" r="118" fill="none" stroke="#7fb4ff" stroke-opacity="0.24"/>
+              <circle cx="160" cy="160" r="86" fill="none" stroke="#7fb4ff" stroke-opacity="0.22"/>
+              <circle cx="160" cy="160" r="52" fill="none" stroke="#7fb4ff" stroke-opacity="0.2"/>
+              <circle cx="160" cy="160" r="146" fill="none" stroke="#9cc8ff" stroke-opacity="0.5" stroke-width="5" stroke-dasharray="1 11"/>
+              <path d="M160 14V306M14 160H306" stroke="#8cc0ff" stroke-opacity="0.16" stroke-dasharray="3 6"/>
+              <path d="M58 58L262 262M262 58L58 262" stroke="#8cc0ff" stroke-opacity="0.09"/>
+
+              <g clip-path="url(#scopeClip)">
+                <!-- faint land-mass silhouette -->
+                <path d="M132 24 L150 44 L146 70 L160 92 L154 120 L168 142 L160 174 L170 204 L156 232 L164 264 L148 296 L120 296 L130 258 L122 224 L136 196 L126 166 L140 140 L130 108 L142 80 L134 52Z"
+                      fill="#3f78c9" fill-opacity="0.17" stroke="#8fc4ff" stroke-opacity="0.28"/>
+
+                <g class="scope-sweep">
+                  <path d="M160 160 L160 14 A146 146 0 0 1 251 57 Z" fill="url(#scopeSweep)"/>
+                  <path d="M160 160 L160 14" stroke="#9ff0ff" stroke-opacity="0.65" stroke-width="1.5"/>
+                </g>
+
+                <!-- echo cells -->
+                <g fill="#ff5560">
+                  <circle cx="198" cy="118" r="9" fill-opacity="0.25"/>
+                  <circle cx="198" cy="118" r="4.5" fill-opacity="0.85"/>
+                  <circle cx="220" cy="106" r="7" fill-opacity="0.2"/>
+                  <circle cx="220" cy="106" r="3" fill="#ffc63f" fill-opacity="0.9"/>
+                </g>
+                <g fill="#ffc63f">
+                  <circle cx="118" cy="188" r="10" fill-opacity="0.22"/>
+                  <circle cx="118" cy="188" r="4" fill-opacity="0.9"/>
+                  <circle cx="102" cy="208" r="7" fill-opacity="0.18"/>
+                  <circle cx="102" cy="208" r="2.8" fill="#7ff0a5" fill-opacity="0.9"/>
+                  <circle cx="212" cy="206" r="6" fill-opacity="0.2"/>
+                  <circle cx="212" cy="206" r="2.6" fill="#7ff0a5" fill-opacity="0.9"/>
+                </g>
+
+                <circle cx="160" cy="160" r="5" fill="#ffd23f"/>
+                <circle cx="160" cy="160" r="11" fill="none" stroke="#ffd23f" stroke-opacity="0.45"/>
+              </g>
+
+              <path d="M160 6V16M160 304V314M6 160H16M304 160H314" stroke="#d8e9ff" stroke-opacity="0.7" stroke-width="2"/>
+            </svg>
+            <div class="scope-tag"><b>SVR 7</b><span>REGIONAL SCAN</span></div>
+          </div>
+          <div class="scope-caption"><span>ILX SITE</span><span>320 KM RANGE</span><span>LIVE</span></div>
         </div>
       </div>
-    </div>
-  </div>
 
-  <!-- Bottom Ticker -->
-  <div class="tele-ticker-wrap">
-    <div class="ticker-header-chip">
-      <span class="chip-svr">SVR</span><span class="chip-label">BULLETIN</span>
+      <div class="intro-strip">
+        <div class="ticker-header-chip">
+          <span class="chip-svr">7</span><span class="chip-label">STAND BY</span>
+        </div>
+        <div class="intro-strip-text">WE'LL BE RIGHT BACK... YOUR LOCAL FORECAST ON THE 8s IS COMING UP NEXT...</div>
+      </div>
+    </section>
+
+    <!-- ============================== HEADER ============================== -->
+    <header class="tele-header">
+      <div class="tele-brand">
+        <div class="brand-lockup" aria-label="SVR Channel 7">
+          <span class="brand-svr">SVR</span><span class="brand-num">7</span>
+        </div>
+        <div class="tele-titles">
+          <div class="tele-network">SANGAMON VALLEY <span>•</span> CHANNEL 7</div>
+          <div class="tele-title" id="tele-location-banner">SPRINGFIELD, IL • LOCAL FORECAST</div>
+        </div>
+      </div>
+
+      <div class="on8s-badge" id="on8s-badge" data-source="sync" title="Live weather data">
+        <span class="live-dot"></span>
+        <span id="source-label">LOCAL ON THE 8s</span>
+      </div>
+
+      <div class="header-actions">
+        <div class="clock-block">
+          <div class="clock-date" id="tele-date">MON • DEC 22</div>
+          <div class="tele-clock" id="tele-clock">02:45:12 PM</div>
+        </div>
+        <button class="recap-btn" id="recap-btn" type="button" aria-haspopup="dialog" aria-expanded="false">
+          <span class="recap-icon">▶</span> RECAP
+        </button>
+      </div>
+    </header>
+
+    <!-- ============================== MAIN GRID ============================== -->
+    <main class="tele-grid">
+
+      <!-- LEFT: CURRENT CONDITIONS -->
+      <section class="tele-panel conditions-panel" aria-label="Current conditions">
+        <div class="panel-header-banner">RIGHT NOW</div>
+
+        <div class="current-hero">
+          <div class="current-icon-wrap">
+            <div class="current-icon" id="current-icon" aria-hidden="true"></div>
+          </div>
+          <div class="current-main">
+            <div class="temp-val" aria-live="polite"><span id="val-temp">--</span><span class="temp-deg">°</span></div>
+            <div class="cond-val" id="val-cond">FETCHING…</div>
+            <div class="feels-line">FEELS LIKE <b id="val-feels">--°</b></div>
+            <div class="summary-line" id="val-summary">ACQUIRING LOCAL TELEMETRY</div>
+          </div>
+        </div>
+
+        <div class="range-strip">
+          <div class="range-item">
+            <span class="range-label">TODAY'S HIGH</span>
+            <b id="val-high">--°</b>
+          </div>
+          <div class="range-item">
+            <span class="range-label">OVERNIGHT LOW</span>
+            <b id="val-low">--°</b>
+          </div>
+          <div class="range-item">
+            <span class="range-label">PRECIP CHANCE</span>
+            <b id="val-pop">--%</b>
+          </div>
+        </div>
+
+        <div class="metric-grid">
+          <div class="metric-tile">
+            <div class="metric-label">HUMIDITY</div>
+            <div class="metric-val"><span id="val-hum">--</span><small>%</small></div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-label">DEW POINT</div>
+            <div class="metric-val"><span id="val-dew">--</span><small>°</small></div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-label">WIND</div>
+            <div class="metric-val">
+              <span class="wind-arrow" id="wind-arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16" role="presentation"><path d="M8 1.2 L12.6 12.4 L8 10 L3.4 12.4 Z" fill="currentColor"/></svg>
+              </span>
+              <span id="val-wind">--</span><small>MPH</small>
+            </div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-label">GUSTS</div>
+            <div class="metric-val"><span id="val-gust">--</span><small>MPH</small></div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-label">BAROMETER</div>
+            <div class="metric-val"><span id="val-baro">--</span><small>IN</small><span class="trend" id="val-trend">→</span></div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-label">VISIBILITY</div>
+            <div class="metric-val"><span id="val-vis">--</span><small>MI</small></div>
+          </div>
+          <div class="metric-tile">
+            <div class="metric-label">CLOUD COVER</div>
+            <div class="metric-val"><span id="val-clouds">--</span><small>%</small></div>
+          </div>
+          <div class="metric-tile" id="tile-aqi">
+            <div class="metric-label">AIR QUALITY</div>
+            <div class="metric-val"><span id="val-aqi">--</span><small id="val-aqi-label">--</small></div>
+          </div>
+        </div>
+
+        <div class="sun-card">
+          <div class="sun-row">
+            <div><span class="sun-ico">↑</span> SUNRISE <b id="val-sunrise">--:--</b></div>
+            <div>SUNSET <b id="val-sunset">--:--</b> <span class="sun-ico">↓</span></div>
+          </div>
+          <div class="daylight-track" aria-hidden="true">
+            <div class="daylight-fill" id="daylight-fill"></div>
+            <div class="daylight-dot" id="daylight-dot"></div>
+          </div>
+          <div class="sun-foot">
+            <span id="val-daylight">--H --M OF DAYLIGHT</span>
+            <span id="val-solar">SOLAR NOON --:--</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- CENTER: RADAR / LIVE SCENE -->
+      <section class="tele-panel stage-panel" aria-label="Regional radar and live weather scene">
+        <div class="center-stage" id="center-stage">
+          <canvas id="tele-center-canvas" role="img" aria-label="Regional weather display showing radar and a live weather scene"></canvas>
+
+          <div class="stage-top">
+            <div class="stage-banner">
+              <span class="stage-kicker" id="stage-kicker">RADAR</span>
+              <strong id="stage-label">REGIONAL RADAR</strong>
+              <small id="stage-sub">CENTRAL ILLINOIS • SIMULATED COMPOSITE</small>
+            </div>
+            <div class="stage-tabs" role="tablist" aria-label="Center display mode">
+              <button class="stage-tab active" type="button" role="tab" aria-selected="true" data-mode="radar">RADAR</button>
+              <button class="stage-tab" type="button" role="tab" aria-selected="false" data-mode="scene">LIVE SCENE</button>
+            </div>
+          </div>
+
+          <aside class="radar-readout" id="radar-readout" aria-label="Radar readout">
+            <div class="rr-head"><span class="rr-pip"></span> RADAR READOUT</div>
+            <div class="rr-row"><span>NEAR SPRINGFIELD</span><b id="rr-near">--</b></div>
+            <div class="rr-row"><span>REGION ECHOES</span><b id="rr-region">--</b></div>
+            <div class="rr-row"><span>CELL MOTION</span><b id="rr-motion">--</b></div>
+            <div class="rr-row"><span>EST. ECHO TOPS</span><b id="rr-tops">--</b></div>
+            <div class="rr-foot">FORECAST-DRIVEN<br>SIMULATED COMPOSITE</div>
+          </aside>
+
+          <div class="stage-bottom">
+            <div class="radar-legend" id="radar-legend">
+              <span class="legend-label" id="legend-label">PRECIPITATION</span>
+              <div class="legend-scale" id="legend-scale"><i></i></div>
+              <div class="legend-ticks"><span>LIGHT</span><span>MODERATE</span><span>HEAVY</span></div>
+            </div>
+            <div class="scene-caption" id="scene-caption" hidden>
+              <span class="cap-dot"></span><span id="scene-caption-text">SPRINGFIELD, IL • LIVE LOOK</span>
+            </div>
+            <div class="cycle-meter">
+              <div class="cycle-label"><span>NEXT VIEW</span><b id="cycle-time">05:00</b></div>
+              <div class="cycle-track"><i id="cycle-fill"></i></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: OUTLOOK -->
+      <section class="tele-panel outlook-panel" aria-label="Forecast">
+        <div class="panel-header-banner">3-DAY OUTLOOK</div>
+        <div class="forecast-list" id="forecast-container">
+          <div class="fc-card fc-skeleton"><span></span><span></span><span></span></div>
+          <div class="fc-card fc-skeleton"><span></span><span></span><span></span></div>
+          <div class="fc-card fc-skeleton"><span></span><span></span><span></span></div>
+        </div>
+
+        <div class="sub-header">
+          <span>NEXT 12 HOURS</span>
+          <span class="sub-meta">3-HR STEPS</span>
+        </div>
+        <div class="hourly-strip" id="hourly-container">
+          <div class="hour-item hour-skeleton"></div>
+          <div class="hour-item hour-skeleton"></div>
+          <div class="hour-item hour-skeleton"></div>
+          <div class="hour-item hour-skeleton"></div>
+        </div>
+
+        <div class="outlook-foot"><span class="foot-pip"></span><span id="outlook-updated">UPDATED --:--</span></div>
+      </section>
+    </main>
+
+    <!-- ============================== TICKER ============================== -->
+    <footer class="tele-ticker-wrap" aria-label="Weather bulletin ticker">
+      <div class="ticker-header-chip">
+        <span class="chip-svr">SVR</span><span class="chip-label">BULLETIN</span>
+      </div>
+      <div class="ticker-viewport">
+        <div class="tele-ticker-text" id="ticker-text">LOADING LOCAL SANGAMON VALLEY TELEMETRY...</div>
+      </div>
+    </footer>
+
+    <!-- ============================== FULLSCREEN RECAP ============================== -->
+    <div class="recap-overlay" id="recap-modal" role="dialog" aria-modal="true" aria-labelledby="recap-title" aria-hidden="true">
+      <div class="recap-bg-grid" aria-hidden="true"></div>
+      <div class="recap-topbar">
+        <div class="brand-lockup" aria-label="SVR Channel 7"><span class="brand-svr">SVR</span><span class="brand-num">7</span></div>
+        <div class="recap-top-label">LOCAL ON THE 8s <span>•</span> WEATHER RECAP</div>
+        <button class="recap-close" id="recap-close" type="button" aria-label="Close weather recap">CLOSE ✕</button>
+      </div>
+      <div class="recap-content">
+        <div class="recap-kicker" id="recap-kicker">SEGMENT 1 OF 4</div>
+        <div class="recap-slide-title" id="recap-title">WEATHER RECAP</div>
+        <div class="recap-slide-body" id="recap-body">INITIALIZING TELEMETRY...</div>
+      </div>
+      <div class="recap-footer">
+        <div class="recap-dots" id="recap-dots" aria-hidden="true"><i class="active"></i><i></i><i></i><i></i></div>
+        <div class="recap-foot-note">AUTO-ADVANCING • NARRATED RECAP</div>
+      </div>
     </div>
-    <div class="tele-ticker-text" id="ticker-text">LOADING LOCAL SANGAMON VALLEY TELEMETRY...</div>
+
   </div>
 </div>
 
-<script>
-  const WS_CONFIG = {
-    apiKey: "5c2023567ce4ee49c2d715cc37bd75f0",
-    lat: 39.7817,
-    lon: -89.6501,
-    units: "imperial",
-    refreshMs: 600000,
-    toggleStageMs: 300000
-  };
-
-  let weatherStore = {};
-  let currentStageMode = "map";
-  let availableVoices = [];
-
-  function dismissIntro() {
-    const intro = document.getElementById('intro-modal');
-    intro.classList.add('hidden');
-  }
-
-  function loadVoices() {
-    if ('speechSynthesis' in window) {
-      availableVoices = window.speechSynthesis.getVoices();
-    }
-  }
-  loadVoices();
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.onvoiceschanged = loadVoices;
-  }
-
-  /* Clock & Marquee Ticker */
-  function updateClock() {
-    const now = new Date();
-    document.getElementById('tele-clock').innerText = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-  }
-  setInterval(updateClock, 1000);
-  updateClock();
-
-  const tickerTextEl = document.getElementById('ticker-text');
-  let tickerPos = window.innerWidth;
-  function animateTicker() {
-    tickerPos -= 1.1;
-    if (tickerPos < -tickerTextEl.clientWidth) {
-      tickerPos = tickerTextEl.parentElement.clientWidth;
-    }
-    tickerTextEl.style.transform = `translateX(${tickerPos}px)`;
-    requestAnimationFrame(animateTicker);
-  }
-  animateTicker();
-
-  /* Toggle Center Stage View Mode */
-  setInterval(() => {
-    currentStageMode = currentStageMode === "pixel" ? "map" : "pixel";
-    document.getElementById('stage-label').innerText = currentStageMode === "pixel" ? "CURRENT CONDITIONS" : "ILLINOIS REGIONAL RADAR";
-  }, WS_CONFIG.toggleStageMs);
-
-  /* OpenWeather Telemetry Data Fetch */
-  async function fetchWeatherData() {
-    try {
-      const queryParams = new URLSearchParams({
-        lat: WS_CONFIG.lat,
-        lon: WS_CONFIG.lon,
-        units: WS_CONFIG.units,
-        appid: WS_CONFIG.apiKey
-      });
-
-      const curRes = await fetch(`https://api.openweathermap.org/data/2.5/weather?${queryParams.toString()}`);
-      if (!curRes.ok) throw new Error(`CURRENT API ${curRes.status}`);
-      const cur = await curRes.json();
-
-      const fcastRes = await fetch(`https://api.openweathermap.org/data/2.5/forecast?${queryParams.toString()}`);
-      if (!fcastRes.ok) throw new Error(`FORECAST API ${fcastRes.status}`);
-      const fcast = await fcastRes.json();
-
-      weatherStore = { cur, fcast };
-
-      const locName = cur.name ? cur.name.toUpperCase() : "SPRINGFIELD";
-      document.getElementById('tele-location-banner').innerText = `${locName} FORECAST`;
-
-      document.getElementById('val-temp').innerText = `${Math.round(cur.main.temp)}°`;
-      document.getElementById('val-cond').innerText = (cur.weather && cur.weather[0]) ? cur.weather[0].description.toUpperCase() : "CLEAR";
-      document.getElementById('val-feels').innerText = `${Math.round(cur.main.feels_like)}°`;
-      document.getElementById('val-hum').innerText = `${cur.main.humidity}%`;
-      
-      const tempF = cur.main.temp;
-      const rh = cur.main.humidity;
-      const dewF = Math.round(tempF - ((100 - rh) / 5));
-      document.getElementById('val-dew').innerText = `${dewF}°`;
-
-      const baroInHg = (cur.main.pressure * 0.02953).toFixed(2);
-      document.getElementById('val-baro').innerText = `${baroInHg}IN`;
-
-      const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
-      const windDir = cur.wind ? dirs[Math.round((cur.wind.deg || 0) / 45) % 8] : "N";
-      const windSpeed = cur.wind ? Math.round(cur.wind.speed || 0) : 0;
-      document.getElementById('val-wind').innerText = `${windDir} ${windSpeed}MPH`;
-
-      const dailyMap = {};
-      fcast.list.forEach(item => {
-        const dateStr = new Date(item.dt * 1000).toLocaleDateString('en-US');
-        if (!dailyMap[dateStr]) {
-          dailyMap[dateStr] = {
-            temps: [],
-            pops: [],
-            conditions: [],
-            date: new Date(item.dt * 1000)
-          };
-        }
-        dailyMap[dateStr].temps.push(item.main.temp_max, item.main.temp_min);
-        dailyMap[dateStr].pops.push(item.pop || 0);
-        if (item.weather && item.weather[0]) {
-          dailyMap[dateStr].conditions.push(item.weather[0].main);
-        }
-      });
-
-      const forecastContainer = document.getElementById('forecast-container');
-      forecastContainer.innerHTML = '';
-      const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
-
-      Object.values(dailyMap).slice(0, 3).forEach(dayData => {
-        const dayName = days[dayData.date.getDay()];
-        const high = Math.round(Math.max(...dayData.temps));
-        const low = Math.round(Math.min(...dayData.temps));
-        const maxPop = Math.round(Math.max(...dayData.pops) * 100);
-        const desc = dayData.conditions[0] ? dayData.conditions[0].toUpperCase() : "--";
-
-        const card = document.createElement('div');
-        card.className = 'forecast-card';
-        card.innerHTML = `
-          <div class="forecast-day-head">
-            <span>${dayName}</span>
-            <span class="forecast-temp-range">H ${high}° / L ${low}°</span>
-          </div>
-          <div class="forecast-cond-text">${desc} • ${maxPop}% PRECIP</div>
-        `;
-        forecastContainer.appendChild(card);
-      });
-
-      const tickerMsg = `SANGAMON VALLEY TELECAST FOR ${locName}... ` +
-                        `CURRENT TEMP ${Math.round(cur.main.temp)}°F... ` +
-                        `HUMIDITY ${cur.main.humidity}%... ` +
-                        `BAROMETER ${baroInHg} INCHES... ` +
-                        `WINDS ${windDir} AT ${windSpeed} MPH... ` +
-                        `EXPECT ${(cur.weather && cur.weather[0]) ? cur.weather[0].description.toUpperCase() : "QUIET CONDITIONS"} OVERNIGHT...`;
-      document.getElementById('ticker-text').innerText = tickerMsg;
-
-    } catch (err) {
-      document.getElementById('ticker-text').innerText = `TELEMETRY ERROR: ${err.message.toUpperCase()}`;
-    }
-  }
-
-  fetchWeatherData();
-  setInterval(fetchWeatherData, WS_CONFIG.refreshMs);
-
-  /* Authentic Broadcast Voice Narrated Weather Recap */
-  let isRecapActive = false;
-
-  function speakAndFollowUp(text, onComplete) {
-    if (!('speechSynthesis' in window)) {
-      setTimeout(onComplete, 4000);
-      return;
-    }
-
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    
-    utterance.pitch = 0.70;
-    utterance.rate = 0.90;
-
-    if (availableVoices.length === 0) availableVoices = window.speechSynthesis.getVoices();
-    const deepVoice = availableVoices.find(v => 
-      v.lang.startsWith('en') && (
-        v.name.includes('Daniel') || 
-        v.name.includes('David') || 
-        v.name.includes('Alex') || 
-        v.name.includes('Male') || 
-        v.name.includes('Natural')
-      )
-    ) || availableVoices.find(v => v.lang.startsWith('en'));
-
-    if (deepVoice) utterance.voice = deepVoice;
-
-    utterance.onend = () => { setTimeout(onComplete, 1400); };
-    utterance.onerror = () => { setTimeout(onComplete, 2000); };
-
-    window.speechSynthesis.speak(utterance);
-  }
-
-  function triggerRecap() {
-    if (isRecapActive || !weatherStore.cur) return;
-    isRecapActive = true;
-
-    const modal = document.getElementById('recap-modal');
-    const title = document.getElementById('recap-title');
-    const body = document.getElementById('recap-body');
-
-    modal.classList.add('active');
-
-    const locName = weatherStore.cur.name ? weatherStore.cur.name : "Sangamon Valley";
-    const temp = Math.round(weatherStore.cur.main.temp);
-    const cond = weatherStore.cur.weather[0].description;
-    const windSpeed = Math.round(weatherStore.cur.wind.speed);
-
-    function runSlide1() {
-      title.innerText = "CURRENT CONDITIONS";
-      body.innerHTML = `<span style="font-size:2.4rem; color:var(--bc-gold); font-weight:700;">${temp}°F</span><br>` +
-                       `<span style="color:var(--bc-text-yellow); font-weight:700;">${cond.toUpperCase()}</span><br>` +
-                       `FEELS LIKE ${Math.round(weatherStore.cur.main.feels_like)}°F • HUMIDITY ${weatherStore.cur.main.humidity}%<br>` +
-                       `WINDS ${windSpeed} MPH`;
-      speakAndFollowUp(
-        `Welcome to your Channel 7 Weather Telecast. Currently in ${locName}, it is ${temp} degrees with ${cond}. Winds are out of the regional sector at ${windSpeed} miles per hour.`,
-        runSlide2
-      );
-    }
-
-    function runSlide2() {
-      title.innerText = "THE LOCAL NARRATIVE";
-      body.innerHTML = `SUMMARY FOR ${locName.toUpperCase()}:<br>` +
-                       `<span style="color:var(--bc-text-white);">${cond} with temperatures near ${temp} degrees. Relative humidity is around ${weatherStore.cur.main.humidity} percent.</span>`;
-      speakAndFollowUp(
-        `Taking a look at our local narrative across the Sangamon Valley area: Expect ${cond} to remain through the forecast period with local temperatures staying steady near ${temp} degrees.`,
-        runSlide3
-      );
-    }
-
-    function runSlide3() {
-      title.innerText = "REGIONAL RADAR TELEMETRY";
-      body.innerHTML = `SPRINGFIELD: ${temp}°F<br>` +
-                       `DECATUR: ${temp - 1}°F • LINCOLN: ${temp + 1}°F<br>` +
-                       `JACKSONVILLE: ${temp}°F • BLOOMINGTON: ${temp - 2}°F`;
-      speakAndFollowUp(
-        `Checking regional conditions across Central Illinois: Springfield is currently holding at ${temp} degrees, Decatur is at ${temp - 1}, and Bloomington is reporting ${temp - 2}.`,
-        runSlide4
-      );
-    }
-
-    function runSlide4() {
-      title.innerText = "EXTENDED TELECAST";
-      body.innerHTML = `3-DAY OUTLOOK AVAILABLE ON MAIN DISPLAY.<br><span style="color:var(--bc-gold);">THANK YOU FOR WATCHING CHANNEL 7 TELECAST.</span>`;
-      speakAndFollowUp(
-        `That concludes this edition of your local weather recap. Stay tuned to Channel 7 for continuous regional weather telecast updates.`,
-        finishRecap
-      );
-    }
-
-    function finishRecap() {
-      modal.classList.remove('active');
-      isRecapActive = false;
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    }
-
-    runSlide1();
-  }
-
-  /* Center Stage Graphic Renderer */
-  const canvas = document.getElementById('tele-center-canvas');
-  const ctx = canvas.getContext('2d');
-
-  function resizeCanvas() {
-    canvas.width = canvas.parentElement.clientWidth;
-    canvas.height = canvas.parentElement.clientHeight;
-  }
-  window.addEventListener('resize', resizeCanvas);
-  resizeCanvas();
-
-  let animFrame = 0;
-  function renderCenterStage() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    if (currentStageMode === "pixel") {
-      drawCozyPixelScene();
-    } else {
-      drawRegionalMap();
-    }
-
-    animFrame++;
-    requestAnimationFrame(renderCenterStage);
-  }
-
-  function drawCozyPixelScene() {
-    const w = canvas.width;
-    const h = canvas.height;
-    const hour = new Date().getHours();
-    
-    const weatherMain = (weatherStore.cur && weatherStore.cur.weather && weatherStore.cur.weather[0])
-      ? weatherStore.cur.weather[0].main.toLowerCase()
-      : "clear";
-
-    let skyGrad = ctx.createLinearGradient(0, 0, 0, h);
-    let sunX = w * 0.75;
-    let sunY = h * 0.3;
-    let isNight = false;
-    let hillColorNear = '#1a274c';
-    let hillColorFar = '#0d162d';
-
-    if (hour >= 5 && hour < 8) {
-      skyGrad.addColorStop(0, '#36234d');
-      skyGrad.addColorStop(0.5, '#994a73');
-      skyGrad.addColorStop(1, '#ff9658');
-      sunY = h * 0.45;
-    } else if (hour >= 8 && hour < 18) {
-      skyGrad.addColorStop(0, '#1c3d6e');
-      skyGrad.addColorStop(0.6, '#488eb3');
-      skyGrad.addColorStop(1, '#97cadb');
-      sunY = h * 0.2;
-      hillColorNear = '#23422e';
-      hillColorFar = '#122619';
-    } else if (hour >= 18 && hour < 21) {
-      skyGrad.addColorStop(0, '#21133b');
-      skyGrad.addColorStop(0.5, '#822452');
-      skyGrad.addColorStop(1, '#e0653d');
-      sunY = h * 0.5;
-    } else {
-      isNight = true;
-      skyGrad.addColorStop(0, '#0c1024');
-      skyGrad.addColorStop(1, '#1a2242');
-    }
-
-    ctx.fillStyle = skyGrad;
-    ctx.fillRect(0, 0, w, h);
-
-    if (isNight) {
-      ctx.fillStyle = '#ffeaad';
-      ctx.fillRect(w - 45, 15, 18, 18);
-      ctx.fillStyle = '#0c1024';
-      ctx.fillRect(w - 39, 15, 12, 18);
-    } else {
-      ctx.fillStyle = '#fff3b0';
-      ctx.fillRect(sunX, sunY, 16, 16);
-    }
-
-    ctx.fillStyle = hillColorNear;
-    ctx.beginPath();
-    ctx.ellipse(w / 3, h + 10, w * 0.6, 50, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = hillColorFar;
-    ctx.beginPath();
-    ctx.ellipse(w * 0.7, h + 15, w * 0.5, 40, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    const houseX = 35;
-    const houseY = h - 45;
-    ctx.fillStyle = '#080d1a';
-    ctx.fillRect(houseX, houseY, 32, 25);
-    
-    ctx.beginPath();
-    ctx.moveTo(houseX - 4, houseY);
-    ctx.lineTo(houseX + 16, houseY - 14);
-    ctx.lineTo(houseX + 36, houseY);
-    ctx.fill();
-
-    const glow = Math.sin(animFrame * 0.05) * 0.15 + 0.85;
-    ctx.fillStyle = `rgba(252, 192, 16, ${glow})`;
-    ctx.fillRect(houseX + 8, houseY + 6, 8, 8);
-    ctx.fillRect(houseX + 20, houseY + 6, 8, 8);
-
-    if (weatherMain.includes('rain') || weatherMain.includes('drizzle')) {
-      ctx.fillStyle = 'rgba(160, 210, 255, 0.6)';
-      for (let i = 0; i < 25; i++) {
-        const rx = (i * 17 + animFrame * 3) % w;
-        const ry = (i * 13 + animFrame * 7) % h;
-        ctx.fillRect(rx, ry, 1, 6);
-      }
-    }
-  }
-
-  function drawRegionalMap() {
-    const w = canvas.width;
-    const h = canvas.height;
-
-    // Deep Broadcast Blue Radar Background
-    ctx.fillStyle = '#10172e';
-    ctx.fillRect(0, 0, w, h);
-
-    // Subtle Grid Overlay
-    ctx.strokeStyle = '#1b274a';
-    ctx.lineWidth = 1;
-    for (let x = 0; x < w; x += 18) {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-    }
-    for (let y = 0; y < h; y += 18) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-    }
-
-    const mapScale = Math.min(w, h);
-    const offsetX = w * 0.18;
-    const offsetY = h * 0.05;
-
-    function toX(normX) { return offsetX + normX * mapScale * 0.85; }
-    function toY(normY) { return offsetY + normY * mapScale * 0.90; }
-
-    // Lake Michigan
-    ctx.fillStyle = '#162847';
-    ctx.strokeStyle = '#325285';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(toX(0.70), toY(0.00));
-    ctx.lineTo(toX(0.70), toY(0.18));
-    ctx.bezierCurveTo(toX(0.68), toY(0.25), toX(0.78), toY(0.24), toX(0.85), toY(0.18));
-    ctx.lineTo(toX(0.85), toY(0.00));
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // State Boundary
-    const ilBoundary = [
-      {x: 0.68, y: 0.06},
-      {x: 0.68, y: 0.20},
-      {x: 0.70, y: 0.26},
-      {x: 0.70, y: 0.72},
-      {x: 0.60, y: 0.86},
-      {x: 0.48, y: 0.88},
-      {x: 0.38, y: 0.78},
-      {x: 0.26, y: 0.60},
-      {x: 0.18, y: 0.45},
-      {x: 0.28, y: 0.30},
-      {x: 0.36, y: 0.18},
-      {x: 0.38, y: 0.06},
-      {x: 0.68, y: 0.06}
-    ];
-
-    ctx.fillStyle = '#1a264a';
-    ctx.strokeStyle = '#4a65a8';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ilBoundary.forEach((pt, i) => {
-      const px = toX(pt.x);
-      const py = toY(pt.y);
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    });
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Radar Sweep Ring
-    const sweepX = toX(0.50);
-    const sweepY = toY(0.48);
-    const sweepRadius = (animFrame * 1.2) % (mapScale * 0.45);
-    
-    ctx.strokeStyle = 'rgba(55, 235, 52, 0.25)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(sweepX, sweepY, sweepRadius, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Precipitation Echo Blobs (Classic Radar Palette: Green / Yellow / Red)
-    const p1X = toX(0.52);
-    const p1Y = toY(0.44);
-    const grad1 = ctx.createRadialGradient(p1X, p1Y, 4, p1X, p1Y, 28);
-    grad1.addColorStop(0, 'rgba(255, 30, 30, 0.7)');
-    grad1.addColorStop(0.4, 'rgba(255, 230, 0, 0.6)');
-    grad1.addColorStop(0.8, 'rgba(55, 235, 52, 0.4)');
-    grad1.addColorStop(1, 'rgba(55, 235, 52, 0)');
-    ctx.fillStyle = grad1;
-    ctx.beginPath();
-    ctx.arc(p1X, p1Y, 28, 0, Math.PI * 2);
-    ctx.fill();
-
-    const curTemp = weatherStore.cur ? Math.round(weatherStore.cur.main.temp) : 79;
-
-    /* City Nodes with Spatial Label Offsets */
-    const towns = [
-      { name: "CHICAGO",      x: 0.67, y: 0.20, temp: `${curTemp - 3}°`, align: "left",  offsetY: 2 },
-      { name: "BLOOMINGTON",  x: 0.56, y: 0.38, temp: `${curTemp - 2}°`, align: "left",  offsetY: 2 },
-      { name: "LINCOLN",      x: 0.48, y: 0.42, temp: `${curTemp + 1}°`, align: "left",  offsetY: 2 },
-      { name: "JACKSONVILLE", x: 0.30, y: 0.55, temp: `${curTemp}°`,     align: "right", offsetY: 2 },
-      { name: "SPRINGFIELD",  x: 0.44, y: 0.53, temp: `${curTemp}°`,     align: "center",offsetY: 18 },
-      { name: "DECATUR",      x: 0.58, y: 0.52, temp: `${curTemp - 1}°`, align: "left",  offsetY: 2 },
-      { name: "ST. LOUIS",    x: 0.34, y: 0.77, temp: `${curTemp + 2}°`, align: "left",  offsetY: 2 }
-    ];
-
-    towns.forEach(t => {
-      const tx = toX(t.x);
-      const ty = toY(t.y);
-
-      // Node Marker
-      ctx.fillStyle = '#fcc010';
-      ctx.fillRect(tx - 2, ty - 2, 5, 5);
-
-      ctx.font = '700 11px "Archivo Narrow", sans-serif';
-      
-      let textX = tx + 6;
-      let textY = ty + t.offsetY;
-
-      if (t.align === "right") {
-        ctx.textAlign = "right";
-        textX = tx - 6;
-      } else if (t.align === "center") {
-        ctx.textAlign = "center";
-        textX = tx;
-      } else {
-        ctx.textAlign = "left";
-      }
-
-      // Render City Name
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(t.name, textX, textY);
-
-      // Render Temperature Readout
-      ctx.fillStyle = '#ffea00';
-      ctx.fillText(t.temp, textX, textY + 11);
-    });
-  }
-
-  renderCenterStage();
-</script>
+<script src="il-counties.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
